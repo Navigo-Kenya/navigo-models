@@ -10,6 +10,7 @@ own, and any of them can be changed by editing its script and rebuilding.
 
 - [Quick start](#quick-start)
 - [The models](#the-models)
+- [Venue components](#venue-components)
 - [Everyday tasks](#everyday-tasks)
 - [Add a new model](#add-a-new-model)
 - [How the app uses the models](#how-the-app-uses-the-models)
@@ -78,6 +79,77 @@ Sizes include mirrors and racks. The details people know on Nairobi's roads are
 modelled: the matatu's sliding door on the nearside, the NTSA yellow band, white
 front and yellow rear plates, the nganya's graffiti and neon, the boda rider's
 reflective vest, the SGR's white and orange.
+
+---
+
+## Venue components
+
+The things placed inside and around a venue in the console's builder: counters,
+shelving, a matatu stage's shelter, an acacia, a mama mboga's stall. One model per
+entry of the api's `VenueCatalog::FIXTURES`, built like the vehicles, from a script
+in `components/` with the shared helpers in `venue.py`.
+
+```bash
+./build.sh components                 # all of them, into ../console/public/models/components
+./build.sh counter tree               # some
+COMPONENTS_OUT=/tmp/c ./build.sh components
+```
+
+Previews and specs go to `out/components/`. The parked car (`car` in the catalogue)
+uses the vehicles' `car.glb`.
+
+**How they're built**
+
+| Rule | Why |
+|---|---|
+| The catalogue's size is the footprint: width along X, depth along Y, height up. The build warns when a model is more than 12 % off. | The console places a model on the footprint drawn in the builder, scaled from the catalogue's size to the placed one. |
+| The front (a counter's customer side, a booth's window, a shelter's road side) faces **-Y**. Origin on the floor at the footprint's middle. | As the vehicles. The console turns a model by its footprint's first side. |
+| A hanging component (a departure board, a sign) is modelled at the catalogue's height above the floor. | It lands where it hangs, without the console knowing which ones hang. |
+| Surfaces vary like the real ones: wood grain, concrete and plaster mottling, stainless brushing, leaves in patches (`k.textured`). It's baked into the texture with the ambient occlusion. | Realistic at no cost when drawn: one texture per model, as before. |
+| Small: a few hundred to about 12,000 triangles, textures of 256 to 1024 px. | A venue can hold hundreds of components. |
+| Kenyan where it matters: the green M-Pesa agent booth (no operator's logo), mabati roofs, the stage sign, the umbrella thorn acacia, a mama mboga's tomatoes stacked in fours, sukuma wiki, a kikoi over a fruit table, a sign in English and Swahili. | They're Nairobi's venues. |
+
+The 32 components (the catalogue's sizes; a model can rise a little above its height, like a
+chair's back over a table):
+
+| File | Component | Footprint, m (W × D × H) | Triangles | File size |
+|---|---|---|---|---|
+| `column.glb` | Column (round) | 0.6 × 0.6 × 4 | 1,028 | 53 KB |
+| `wall.glb` | Wall (plaster) | 4 × 0.2 × 3 | 228 | 34 KB |
+| `glassfront.glb` | Glass shopfront (black frame) | 4 × 0.15 × 3 | 764 | 91 KB |
+| `railing.glb` | Railing (glass) | 4 × 0.1 × 1.1 | 276 | 24 KB |
+| `planter.glb` | Planter (square) | 1 × 1 × 0.8 | 1,324 | 81 KB |
+| `kiosk.glb` | Kiosk (island) | 2.5 × 2.5 × 2.6 | 1,472 | 223 KB |
+| `mobilemoney.glb` | M-Pesa agent booth | 1.5 × 1.5 × 2.4 | 739 | 75 KB |
+| `counter.glb` | Counter (wood) | 3 × 0.8 × 1.1 | 3,252 | 259 KB |
+| `checkout.glb` | Checkout lane | 2.5 × 1 × 1 | 403 | 58 KB |
+| `shelving.glb` | Shelving (metal) | 4 × 0.6 × 1.8 | 3,084 | 337 KB |
+| `infodesk.glb` | Information desk | 2.5 × 1.2 × 1.1 | 468 | 46 KB |
+| `vending.glb` | Vending machine (snacks) | 1 × 0.8 × 1.9 | 4,596 | 343 KB |
+| `bin.glb` | Bin | 0.5 × 0.5 × 0.9 | 620 | 30 KB |
+| `securityarch.glb` | Security arch | 1.2 × 0.8 × 2.2 | 516 | 51 KB |
+| `foodcounter.glb` | Food counter | 4 × 1 × 1.1 | 460 | 124 KB |
+| `cafetable.glb` | Table and chairs (four seats) | 1.6 × 1.6 × 0.75 | 2,536 | 197 KB |
+| `bench.glb` | Bench (wood) | 1.8 × 0.6 × 0.45 | 540 | 65 KB |
+| `seatrow.glb` | Row of seats | 3 × 0.6 × 0.45 | 648 | 75 KB |
+| `ticketcounter.glb` | Ticket counter | 3 × 1 × 1.1 | 485 | 58 KB |
+| `faregate.glb` | Fare gates | 3 × 0.4 × 1.1 | 1,032 | 99 KB |
+| `departureboard.glb` | Departure board | 2 × 0.2 × 1 | 1,014 | 69 KB |
+| `shelter.glb` | Stage shelter (mabati) | 6 × 2.5 × 2.8 | 3,123 | 262 KB |
+| `baymarker.glb` | Boarding bay marker | 1 × 1 × 0.05 | 536 | 42 KB |
+| `tree.glb` | Tree (acacia) | 4 × 4 × 7 | 11,804 | 553 KB |
+| `shrub.glb` | Shrub or hedge | 1.5 × 1.5 × 1.2 | 3,644 | 177 KB |
+| `lamppost.glb` | Lamp post | 0.3 × 0.3 × 6 | 616 | 27 KB |
+| `fence.glb` | Fence (chain-link) | 4 × 0.1 × 1.8 | 1,744 | 129 KB |
+| `picnictable.glb` | Picnic table | 2 × 1.6 × 0.75 | 1,092 | 102 KB |
+| `stall.glb` | Market stall (mabati roof) | 2.5 × 2 × 2.4 | 6,008 | 233 KB |
+| `tablestall.glb` | Table stall | 2 × 1 × 0.9 | 2,964 | 71 KB |
+| `totem.glb` | Directory totem | 0.8 × 0.4 × 2.2 | 636 | 52 KB |
+| `hangingsign.glb` | Hanging sign | 2 × 0.1 × 0.5 | 628 | 38 KB |
+
+**Add a component:** write `components/<key>.py` (start from the closest one), add
+the key to `CATALOG` in `venue.py` with the api's size and height, and to
+`COMPONENTS` in `build.sh`, then `./build.sh <key>`. Its key must be the catalogue's.
 
 ---
 
@@ -283,14 +355,16 @@ models/matatu.py  ──► kit.py: shapes, materials ──► merge parts by g
 
 | File | What |
 |---|---|
-| `models/*.py` | One script per model |
+| `models/*.py` | One script per vehicle |
+| `components/*.py` | One script per venue component |
+| `venue.py` | The components' helpers: the catalogue sizes, textured materials, slabs, beams, prisms, foliage, mabati |
 | `kit.py` | Shared helpers: profiles, lathes, lofts, boxes, tubes, text, the bake, the export, previews |
 | `people.py` | Riders and passengers, posed so hands reach the grips and feet the pegs |
 | `rail.py` | Rail car bodies, window rows, bogies |
-| `build.sh` | Builds models (`OUT=`, `RENDER=0`, `IMAGE=`) |
+| `build.sh` | Builds vehicles and components (`OUT=`, `COMPONENTS_OUT=`, `RENDER=0`, `IMAGE=`) |
 | `Dockerfile` | Blender 4.2 LTS, headless |
 | `build-viewer.js`, `viewer.template.html` | The 3D viewer |
-| `out/` | Previews and specs (not committed) |
+| `out/`, `out/components/` | Previews and specs (not committed) |
 
 ## Licence
 
